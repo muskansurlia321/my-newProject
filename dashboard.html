@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DRDO Director Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+      * {
+        font-family: "Inter", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          #0a0e27 0%,
+          #1a1f3a 50%,
+          #0f1419 100%
+        );
+        min-height: 100vh;
+      }
+
+      .glass-card {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .glow-effect {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.5),
+          0 0 40px rgba(59, 130, 246, 0.3);
+      }
+
+      .sidebar {
+        transition: width 0.3s ease;
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: 100vh;
+      }
+
+      .sidebar.collapsed {
+        width: 80px !important;
+      }
+
+      .sidebar.collapsed .menu-text,
+      .sidebar.collapsed .submenu,
+      .sidebar.collapsed .submenu-item {
+        display: none;
+      }
+
+      .sidebar.collapsed .menu-item > div {
+        justify-content: center;
+      }
+
+      .sidebar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .sidebar::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.5);
+      }
+
+      .sidebar::-webkit-scrollbar-thumb {
+        background: rgba(59, 130, 246, 0.5);
+        border-radius: 3px;
+      }
+
+      .sidebar::-webkit-scrollbar-thumb:hover {
+        background: rgba(59, 130, 246, 0.7);
+      }
+
+      .menu-item {
+        transition: all 0.3s ease;
+      }
+
+      .menu-item:hover {
+        background: rgba(59, 130, 246, 0.2);
+      }
+
+      .submenu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+      }
+
+      .submenu.active {
+        max-height: 1000px;
+        overflow-y: auto;
+      }
+
+      .submenu::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .submenu::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.3);
+      }
+
+      .submenu::-webkit-scrollbar-thumb {
+        background: rgba(59, 130, 246, 0.4);
+        border-radius: 2px;
+      }
+
+      .submenu-item {
+        padding-left: 3rem;
+        font-size: 0.875rem;
+      }
+
+      .menu-text {
+        transition: opacity 0.3s ease;
+      }
+
+      .chart-container {
+        position: relative;
+        height: 300px;
+      }
+
+      .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .status-active {
+        background: #10b981;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      }
+
+      .status-secure {
+        background: #3b82f6;
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+      }
+
+      .glass-card {
+        background: linear-gradient(
+          180deg,
+          rgba(26, 32, 60, 0.95),
+          rgba(18, 22, 45, 0.95)
+        );
+        border-radius: 20px;
+      }
+
+      .card-hover {
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0 20px rgba(72, 98, 255, 0.55),
+          0 0 45px rgba(72, 98, 255, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flex h-screen overflow-hidden">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="sidebar glass-card w-64 flex-shrink-0">
+        <div class="p-6 border-b border-blue-500/30">
+          <div class="flex items-center space-x-3 mb-4">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center glow-effect flex-shrink-0"
+            >
+              <!-- <i class="fas fa-shield-alt text-white text-xl"></i> -->
+              <img src="/images/drdo_logo.webp" alt="" />
+            </div>
+            <div class="menu-text">
+              <h1 id="orgName" class="text-lg font-bold text-white">ISSA</h1>
+              <p id="labName" class="text-xs text-blue-300">Director Portal</p>
+            </div>
+          </div>
+          <button
+            onclick="toggleSidebar()"
+            class="w-full py-2 px-4 bg-blue-500/20 hover:bg-blue-500/30 rounded-lg text-blue-300 text-sm transition"
+          >
+            <i class="fas fa-chevron-left mr-2" id="sidebar-toggle-icon"></i>
+            <span class="menu-text">Collapse</span>
+          </button>
+        </div>
+
+        <nav class="p-4 space-y-1">
+          <!-- Dashboard -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('dashboard')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-home w-5 flex-shrink-0"></i>
+                <span class="menu-text">Dashboard</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="dashboard-arrow"
+              ></i>
+            </div>
+            <div id="dashboard-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Overview
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Key Metrics
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Department Status
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Alerts & Notifications
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Budget Snapshot
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Personnel Summary
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                System Health
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Recent Activities
+              </div>
+            </div>
+          </div>
+
+          <!-- Research Projects -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('research')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-project-diagram w-5 flex-shrink-0"></i>
+                <span class="menu-text">Research Projects</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="research-arrow"
+              ></i>
+            </div>
+            <div id="research-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Ongoing Projects
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Classified Projects
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Project Timeline
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Funding Allocation
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Project Risk Analysis
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Inter-Lab Collaborations
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Technology Domains
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Project Approval Requests
+              </div>
+            </div>
+          </div>
+
+          <!-- Labs Overview -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('labs')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-building w-5 flex-shrink-0"></i>
+                <span class="menu-text">Labs Overview</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="labs-arrow"
+              ></i>
+            </div>
+            <div id="labs-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Active DRDO Labs
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Lab Locations (Map View)
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Infrastructure Status
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Equipment Inventory
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Scientist Allocation
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Lab Security Level
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Research Output
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Maintenance Reports
+              </div>
+            </div>
+          </div>
+
+          <!-- Analytics -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('analytics')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-chart-line w-5 flex-shrink-0"></i>
+                <span class="menu-text">Analytics</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="analytics-arrow"
+              ></i>
+            </div>
+            <div id="analytics-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Performance Analytics
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Research Impact Index
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Budget Utilization Charts
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Manpower Analytics
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                AI & Data Insights
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Timeline Forecasting
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                KPI Monitoring
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Comparative Reports
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Reports -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('security')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-shield-alt w-5 flex-shrink-0"></i>
+                <span class="menu-text">Security Reports</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="security-arrow"
+              ></i>
+            </div>
+            <div id="security-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Threat Intelligence
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Cyber Security Logs
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Physical Security Status
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Access Control Reports
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Incident Reports
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Surveillance Overview
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Audit & Compliance
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Emergency Alerts
+              </div>
+            </div>
+          </div>
+
+          <!-- Director's Desk -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('director')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-user-tie w-5 flex-shrink-0"></i>
+                <span class="menu-text">Director's Desk</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="director-arrow"
+              ></i>
+            </div>
+            <div id="director-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Director Overview
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Strategic Decisions
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Pending Approvals
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Priority Missions
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Confidential Briefings
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Inter-Agency Updates
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Review Meetings
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Notes & Directives
+              </div>
+            </div>
+          </div>
+
+          <!-- Administration -->
+          <div class="menu-item">
+            <div
+              onclick="toggleSubmenu('admin')"
+              class="flex items-center justify-between p-3 rounded-lg cursor-pointer text-white"
+            >
+              <div class="flex items-center space-x-3">
+                <i class="fas fa-cog w-5 flex-shrink-0"></i>
+                <span class="menu-text">Administration</span>
+              </div>
+              <i
+                class="fas fa-chevron-down text-xs transition menu-text"
+                id="admin-arrow"
+              ></i>
+            </div>
+            <div id="admin-submenu" class="submenu">
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                User Management
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Roles & Permissions
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Policy Documents
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Audit Logs
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Data Governance
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                System Settings
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Backup & Recovery
+              </div>
+              <div
+                class="submenu-item menu-item p-2 rounded-lg text-gray-300 cursor-pointer"
+              >
+                Support Requests
+              </div>
+            </div>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-y-auto">
+        <!-- Header -->
+        <header
+          class="glass-card sticky top-0 z-40 border-b border-blue-500/30"
+        >
+          <div class="px-6 py-4 flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-400">Pages/Dashboard</p>
+              <h2 id="labDashboard" class="text-2xl font-bold text-white">
+                Director Dashboard
+              </h2>
+            </div>
+            <div class="flex items-center space-x-4">
+              <div class="relative">
+                <input
+                  type="text"
+                  placeholder="Type here..."
+                  class="px-4 py-2 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 w-64"
+                />
+                <i
+                  class="fas fa-search absolute right-3 top-3 text-gray-400"
+                ></i>
+              </div>
+              <button class="p-2 text-gray-400 hover:text-white">
+                <i class="fas fa-bell text-xl"></i>
+              </button>
+              <button class="p-2 text-gray-400 hover:text-white">
+                <i class="fas fa-user-circle text-xl"></i>
+              </button>
+              <button class="p-2 text-gray-400 hover:text-white">
+                <i class="fas fa-cog text-xl"></i>
+              </button>
+              <button
+                onclick="logout()"
+                class="p-2 text-gray-400 hover:text-white"
+              >
+                <i class="fas fa-sign-out-alt mr-2"></i>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="p-6 space-y-6">
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="glass-card rounded-xl p-6 card-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-project-diagram text-blue-400 text-xl"></i>
+                </div>
+                <span class="text-green-400 text-sm font-semibold">+12%</span>
+              </div>
+              <h3 class="text-gray-400 text-sm mb-1">Total Active Projects</h3>
+              <p class="text-3xl font-bold text-white">247</p>
+            </div>
+            <div class="glass-card rounded-xl p-6 card-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-users text-green-400 text-xl"></i>
+                </div>
+                <span class="text-green-400 text-sm font-semibold">+8%</span>
+              </div>
+              <h3 class="text-gray-400 text-sm mb-1">Scientists & Engineers</h3>
+              <p class="text-3xl font-bold text-white">8,432</p>
+            </div>
+            <div class="glass-card rounded-xl p-6 card-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-rocket text-purple-400 text-xl"></i>
+                </div>
+                <span class="text-red-400 text-sm font-semibold">-3%</span>
+              </div>
+              <h3 class="text-gray-400 text-sm mb-1">Defense Programs</h3>
+              <p class="text-3xl font-bold text-white">156</p>
+            </div>
+            <div class="glass-card rounded-xl p-6 card-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-yellow-500/20 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-rupee-sign text-yellow-400 text-xl"></i>
+                </div>
+                <span class="text-green-400 text-sm font-semibold">+15%</span>
+              </div>
+              <h3 class="text-gray-400 text-sm mb-1">Budget Utilization</h3>
+              <p class="text-3xl font-bold text-white">₹6.78 Cr</p>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Project Progress Chart -->
+            <div class="glass-card rounded-xl p-6">
+              <h3 class="text-xl font-semibold text-white mb-4">
+                Project Progress Over Time
+              </h3>
+              <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Resource Allocation Chart -->
+            <div class="glass-card rounded-xl p-6">
+              <h3 class="text-xl font-semibold text-white mb-4">
+                Department-wise Resource Allocation
+              </h3>
+              <div class="chart-container">
+                <canvas id="resourceChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Research Domains & Location Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Research Domains Pie Chart -->
+            <div class="glass-card rounded-xl p-6">
+              <h3 class="text-xl font-semibold text-white mb-4">
+                Research Domains Distribution
+              </h3>
+              <div class="chart-container">
+                <canvas id="domainsChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Location & Facility Card -->
+            <div class="lg:col-span-2 glass-card rounded-xl p-6">
+              <h3 class="text-xl font-semibold text-white mb-4">
+                Location & Facility Information
+              </h3>
+              <div class="space-y-4">
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-16 h-16 bg-blue-500/20 rounded-lg flex items-center justify-center"
+                  >
+                    <i class="fas fa-map-marker-alt text-blue-400 text-2xl"></i>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-gray-400 text-sm mb-1">Current Location</p>
+                    <p class="text-white font-semibold text-lg">
+                      New Delhi, Delhi
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">
+                      Coordinates: 28.6139° N, 77.2090° E
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-16 h-16 bg-green-500/20 rounded-lg flex items-center justify-center"
+                  >
+                    <i class="fas fa-building text-green-400 text-2xl"></i>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-gray-400 text-sm mb-1">
+                      DRDO Lab / Facility
+                    </p>
+                    <p class="text-white font-semibold text-lg">
+                      Defence Research & Development Laboratory
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">ISSA - New Delhi</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-16 h-16 bg-purple-500/20 rounded-lg flex items-center justify-center"
+                  >
+                    <i class="fas fa-sitemap text-purple-400 text-2xl"></i>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-gray-400 text-sm mb-1">Department Name</p>
+                    <p class="text-white font-semibold text-lg">
+                      Institute for System Studies and Analyses
+                    </p>
+                    <p class="text-gray-500 text-xs mt-1">
+                      Department Code: AST-2024
+                    </p>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center space-x-4 pt-4 border-t border-blue-500/30"
+                >
+                  <div>
+                    <span class="status-indicator status-active"></span>
+                    <span class="text-white font-semibold"
+                      >Operational Status: Active</span
+                    >
+                  </div>
+                  <div class="ml-6">
+                    <span class="status-indicator status-secure"></span>
+                    <span class="text-white font-semibold"
+                      >Security Level: Secure</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Director's Desk Section -->
+          <div class="glass-card rounded-xl p-6 glow-effect">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="text-2xl font-bold text-white">Director's Desk</h3>
+              <span
+                class="px-3 py-1 bg-red-500/20 text-red-400 rounded-full text-sm font-semibold"
+                >CLASSIFIED</span
+              >
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div
+                class="bg-gray-900/50 rounded-lg p-4 border border-blue-500/30 card-hover"
+              >
+                <h4 class="text-white font-semibold mb-3 flex items-center">
+                  <i
+                    class="fas fa-exclamation-triangle text-yellow-400 mr-2"
+                  ></i>
+                  High-Priority Projects
+                </h4>
+                <ul class="space-y-2">
+                  <li class="text-gray-300 text-sm flex items-center">
+                    <i class="fas fa-circle text-xs text-blue-400 mr-2"></i>
+                    Project Agni-VI (Classified)
+                  </li>
+                  <li class="text-gray-300 text-sm flex items-center">
+                    <i class="fas fa-circle text-xs text-blue-400 mr-2"></i>
+                    Advanced Radar Systems
+                  </li>
+                  <li class="text-gray-300 text-sm flex items-center">
+                    <i class="fas fa-circle text-xs text-blue-400 mr-2"></i>
+                    AI Defense Intelligence
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-gray-900/50 rounded-lg p-4 border border-blue-500/30 card-hover"
+              >
+                <h4 class="text-white font-semibold mb-3 flex items-center">
+                  <i class="fas fa-check-circle text-green-400 mr-2"></i>
+                  Pending Approvals
+                </h4>
+                <ul class="space-y-2">
+                  <li class="text-gray-300 text-sm">
+                    Budget Allocation Request - ₹450M
+                  </li>
+                  <li class="text-gray-300 text-sm">
+                    New Research Initiative Proposal
+                  </li>
+                  <li class="text-gray-300 text-sm">
+                    Inter-Agency Collaboration Agreement
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-gray-900/50 rounded-lg p-4 border border-blue-500/30 card-hover"
+              >
+                <h4 class="text-white font-semibold mb-3 flex items-center">
+                  <i class="fas fa-calendar-alt text-blue-400 mr-2"></i>
+                  Upcoming Reviews
+                </h4>
+                <ul class="space-y-2">
+                  <li class="text-gray-300 text-sm">
+                    Quarterly Defense Review - Dec 28, 2024
+                  </li>
+                  <li class="text-gray-300 text-sm">
+                    Strategic Planning Meeting - Jan 5, 2025
+                  </li>
+                  <li class="text-gray-300 text-sm">
+                    Budget Committee Review - Jan 12, 2025
+                  </li>
+                </ul>
+              </div>
+              <div
+                class="bg-gray-900/50 rounded-lg p-4 border border-blue-500/30 card-hover"
+              >
+                <h4 class="text-white font-semibold mb-3 flex items-center">
+                  <i class="fas fa-chart-bar text-purple-400 mr-2"></i>
+                  Department Performance
+                </h4>
+                <div class="mt-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-300 text-sm">Overall Score</span>
+                    <span class="text-white font-bold">94.5%</span>
+                  </div>
+                  <div class="w-full bg-gray-700 rounded-full h-3">
+                    <div
+                      class="bg-gradient-to-r from-blue-500 to-green-500 h-3 rounded-full"
+                      style="width: 94.5%"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const user = localStorage.getItem("currentUser");
+
+        console.log("currentUser:", user); // debugging
+
+        if (!user) {
+          alert("Unauthorized access. Please login first.");
+          window.location.replace("index.html");
+          return;
+        }
+
+        const parsedUser = JSON.parse(user);
+
+        document.getElementById("orgName").textContent = parsedUser.lab;
+        document.getElementById("labName").textContent =
+          parsedUser.role + " Portal";
+        document.getElementById("labDashboard").textContent =
+          parsedUser.role + " Dashboard";
+      });
+      // Sidebar toggle
+      let sidebarExpanded = true;
+
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const toggleIcon = document.getElementById("sidebar-toggle-icon");
+        sidebarExpanded = !sidebarExpanded;
+
+        if (sidebarExpanded) {
+          sidebar.classList.remove("collapsed");
+          sidebar.style.width = "16rem"; // 256px
+          toggleIcon.classList.remove("fa-chevron-right");
+          toggleIcon.classList.add("fa-chevron-left");
+        } else {
+          sidebar.classList.add("collapsed");
+          sidebar.style.width = "5rem"; // 80px
+          toggleIcon.classList.remove("fa-chevron-left");
+          toggleIcon.classList.add("fa-chevron-right");
+          // Close all submenus when collapsing
+          document.querySelectorAll(".submenu").forEach((sm) => {
+            sm.classList.remove("active");
+          });
+          document.querySelectorAll('[id$="-arrow"]').forEach((arr) => {
+            arr.style.transform = "rotate(0deg)";
+          });
+        }
+      }
+
+      // Submenu toggle
+      function toggleSubmenu(menuId) {
+        const submenu = document.getElementById(menuId + "-submenu");
+        const arrow = document.getElementById(menuId + "-arrow");
+
+        if (submenu.classList.contains("active")) {
+          submenu.classList.remove("active");
+          arrow.style.transform = "rotate(0deg)";
+        } else {
+          // Close all other submenus
+          document.querySelectorAll(".submenu").forEach((sm) => {
+            sm.classList.remove("active");
+          });
+          document.querySelectorAll('[id$="-arrow"]').forEach((arr) => {
+            arr.style.transform = "rotate(0deg)";
+          });
+
+          submenu.classList.add("active");
+          arrow.style.transform = "rotate(180deg)";
+        }
+      }
+
+      // Initialize Charts
+      document.addEventListener("DOMContentLoaded", function () {
+        // Project Progress Line Chart
+        const progressCtx = document
+          .getElementById("progressChart")
+          .getContext("2d");
+        new Chart(progressCtx, {
+          type: "line",
+          data: {
+            labels: [
+              "Jan",
+              "Feb",
+              "Mar",
+              "Apr",
+              "May",
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov",
+              "Dec",
+            ],
+            datasets: [
+              {
+                label: "Projects Completed",
+                data: [12, 19, 15, 25, 22, 30, 28, 35, 32, 40, 38, 45],
+                borderColor: "rgb(59, 130, 246)",
+                backgroundColor: "rgba(59, 130, 246, 0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+              {
+                label: "Projects In Progress",
+                data: [45, 52, 48, 55, 58, 62, 60, 65, 68, 72, 70, 75],
+                borderColor: "rgb(16, 185, 129)",
+                backgroundColor: "rgba(16, 185, 129, 0.1)",
+                tension: 0.4,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: "#e5e7eb" },
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: "#9ca3af" },
+                grid: { color: "rgba(59, 130, 246, 0.1)" },
+              },
+              x: {
+                ticks: { color: "#9ca3af" },
+                grid: { color: "rgba(59, 130, 246, 0.1)" },
+              },
+            },
+          },
+        });
+
+        // Resource Allocation Bar Chart
+        const resourceCtx = document
+          .getElementById("resourceChart")
+          .getContext("2d");
+        new Chart(resourceCtx, {
+          type: "bar",
+          data: {
+            labels: [
+              "Aerospace",
+              "Missile Systems",
+              "Naval",
+              "Electronics",
+              "Armament",
+              "Life Sciences",
+            ],
+            datasets: [
+              {
+                label: "Resource Allocation (%)",
+                data: [25, 20, 18, 15, 12, 10],
+                backgroundColor: [
+                  "rgba(59, 130, 246, 0.8)",
+                  "rgba(16, 185, 129, 0.8)",
+                  "rgba(139, 92, 246, 0.8)",
+                  "rgba(236, 72, 153, 0.8)",
+                  "rgba(251, 191, 36, 0.8)",
+                  "rgba(239, 68, 68, 0.8)",
+                ],
+                borderColor: [
+                  "rgb(59, 130, 246)",
+                  "rgb(16, 185, 129)",
+                  "rgb(139, 92, 246)",
+                  "rgb(236, 72, 153)",
+                  "rgb(251, 191, 36)",
+                  "rgb(239, 68, 68)",
+                ],
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false,
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 30,
+                ticks: { color: "#9ca3af" },
+                grid: { color: "rgba(59, 130, 246, 0.1)" },
+              },
+              x: {
+                ticks: { color: "#9ca3af" },
+                grid: { color: "rgba(59, 130, 246, 0.1)" },
+              },
+            },
+          },
+        });
+
+        // Research Domains Pie Chart
+        const domainsCtx = document
+          .getElementById("domainsChart")
+          .getContext("2d");
+        new Chart(domainsCtx, {
+          type: "doughnut",
+          data: {
+            labels: [
+              "Missile Systems",
+              "AI & Cybersecurity",
+              "Space & Radar",
+              "Naval & Aeronautics",
+            ],
+            datasets: [
+              {
+                data: [35, 28, 22, 15],
+                backgroundColor: [
+                  "rgba(59, 130, 246, 0.8)",
+                  "rgba(16, 185, 129, 0.8)",
+                  "rgba(139, 92, 246, 0.8)",
+                  "rgba(251, 191, 36, 0.8)",
+                ],
+                borderColor: [
+                  "rgb(59, 130, 246)",
+                  "rgb(16, 185, 129)",
+                  "rgb(139, 92, 246)",
+                  "rgb(251, 191, 36)",
+                ],
+                borderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: { color: "#e5e7eb", padding: 15 },
+              },
+            },
+          },
+        });
+      });
+
+      // window.addEventListener("DOMContentLoaded", () => {
+      //   const lab = localStorage.getItem("userLab");
+      //   const role = localStorage.getItem("userRole");
+
+      //   if (lab && role) {
+      //     document.getElementById("orgName").textContent = lab;
+      //     document.getElementById("labName").textContent = role + " Portal";
+      //     document.getElementById("labDashboard").textContent =
+      //       role + " Dashboard";
+      //   }
+      // });
+
+      // document.addEventListener("DOMContentLoaded", function () {
+      //   const userData = localStorage.getItem("userData");
+
+      //   if (!userData) {
+      //     alert("Unauthorized access. Please login.");
+      //     window.location.href = "login.html";
+      //   }
+      // });
+
+      // window.addEventListener("DOMContentLoaded", () => {
+      //   const storedData = JSON.parse(localStorage.getItem("userData"));
+
+      //   // 🚫 If user is not logged in, block access
+      //   if (!storedData) {
+      //     alert("Unauthorized access. Please login first.");
+      //     window.location.href = "login.html";
+      //     return;
+      //   }
+
+      //   // ✅ Extract values from stored user data
+      //   const lab = storedData.lab;
+      //   const role = storedData.role;
+
+      //   // ✅ Update dashboard UI dynamically
+      //   if (lab && role) {
+      //     document.getElementById("orgName").textContent = lab;
+      //     document.getElementById("labName").textContent = role + " Portal";
+      //     document.getElementById("labDashboard").textContent =
+      //       role + " Dashboard";
+      //   }
+      // });
+
+      // window.addEventListener("DOMContentLoaded", () => {
+      //   const user = JSON.parse(localStorage.getItem("currentUser"));
+
+      //   if (!user) {
+      //     alert("Unauthorized access.Please login first!");
+      //     window.location.href = "index.html";
+      //     return;
+      //   }
+
+      //   document.getElementById("orgName").textContent = user.lab;
+      //   document.getElementById("labName").textContent = user.role + " Portal";
+      //   document.getElementById("labDashboard").textContent =
+      //     user.role + " Dashboard";
+      // });
+
+      // function logout() {
+      //   localStorage.removeItem("currentUser"); // Clear login data
+      //   alert("You have been logged out.");
+      //   window.location.href = "index.html"; // Go back to login/home page
+      // }
+
+      function logout() {
+        localStorage.removeItem("currentUser");
+        localStorage.removeItem("userData");
+        localStorage.removeItem("userLab");
+        localStorage.removeItem("userRole");
+
+        alert("You have been logged out.");
+        window.location.replace("index.html");
+      }
+    </script>
+  </body>
+</html>

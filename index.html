@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DRDO Portal - Defence Research and Development Organisation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+      * {
+        font-family: "Inter", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          #0a0e27 0%,
+          #1a1f3a 50%,
+          #0f1419 100%
+        );
+        min-height: 100vh;
+      }
+
+      .glass-card {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+
+      .glow-effect {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.5),
+          0 0 40px rgba(59, 130, 246, 0.3);
+      }
+
+      /* .tech-pattern {
+        background-image: radial-gradient(
+            circle at 20% 50%,
+            rgba(59, 130, 246, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(16, 185, 129, 0.1) 0%,
+            transparent 50%
+          ),
+          linear-gradient(135deg, transparent 0%, rgba(59, 130, 246, 0.05) 100%);
+      } */
+
+      .tech-pattern {
+        background-image: radial-gradient(
+            circle at top,
+            rgba(59, 130, 246, 0.06),
+            transparent 65%
+          ),
+          linear-gradient(180deg, #0b1220, #0e1629, #0a1020);
+      }
+
+      .hero-gradient {
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.2) 0%,
+          rgba(16, 185, 129, 0.1) 100%
+        );
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+      }
+
+      .modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(59, 130, 246, 0.6);
+        border-radius: 50%;
+        animation: float 6s infinite ease-in-out;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) translateX(0);
+          opacity: 0;
+        }
+        50% {
+          transform: translateY(-100px) translateX(50px);
+          opacity: 1;
+        }
+      }
+
+      .carousel-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.8s ease-in-out;
+      }
+
+      .carousel-slide.active {
+        opacity: 1;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.4);
+        cursor: pointer;
+      }
+
+      .dot.active {
+        background: #3b82f6;
+      }
+
+      #aboutSlider::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* ===== CAROUSEL ===== */
+      /* .carousel-slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 0.8s ease;
+      } */
+
+      /* .carousel-slide.active {
+        opacity: 1;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        cursor: pointer;
+      }
+
+      .dot.active {
+        background: #3b82f6;
+      } */
+    </style>
+  </head>
+  <body class="tech-pattern">
+    <!-- Navigation Header -->
+    <nav class="glass-card sticky top-0 z-50">
+      <div class="w-full px-4 py-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center glow-effect"
+            >
+              <!-- <i class="fas fa-shield-alt text-white text-xl"></i> -->
+              <img src="/images/drdo_logo.webp" alt="" />
+            </div>
+            <div>
+              <h1 class="text-xl font-bold text-white">DRDO</h1>
+              <p class="text-xs text-blue-300">
+                Defence Research & Development
+              </p>
+            </div>
+          </div>
+          <div class="hidden md:flex items-center space-x-8">
+            <a href="#home" class="text-blue-300 hover:text-white transition"
+              >Home</a
+            >
+            <a href="#about" class="text-gray-400 hover:text-white transition"
+              >About</a
+            >
+            <a
+              href="#research"
+              class="text-gray-400 hover:text-white transition"
+              >Research</a
+            >
+            <button
+              onclick="openModal('loginModal')"
+              class="text-gray-400 hover:text-white transition"
+            >
+              Login
+            </button>
+            <button
+              onclick="openModal('signupModal')"
+              class="btn-primary px-6 py-2 rounded-lg text-white font-semibold"
+            >
+              Sign Up
+            </button>
+          </div>
+          <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- CAROUSEL SECTION -->
+    <!-- <section class="py-20 px-6">
+      <div class="container mx-auto max-w-6xl">
+        <div class="glass-card p-6 relative overflow-hidden">
+          <!-- Slides -->
+    <!-- <div
+            id="carousel"
+            class="relative h-[420px] rounded-xl overflow-hidden"
+          >
+            <img src="/images/img1.jpg" class="carousel-slide active" />
+            <img src="/images/img2.jpg" class="carousel-slide" />
+            <img src="/images/img3.jpg" class="carousel-slide" />
+          </div> -->
+
+    <!-- Navigation -->
+    <!-- <button
+            onclick="prevSlide()"
+            class="absolute left-4 top-1/2 -translate-y-1/2 glass-card w-12 h-12 flex items-center justify-center text-white"
+          >
+            <i class="fas fa-chevron-left"></i>
+          </button>
+
+          <button
+            onclick="nextSlide()"
+            class="absolute right-4 top-1/2 -translate-y-1/2 glass-card w-12 h-12 flex items-center justify-center text-white"
+          >
+            <i class="fas fa-chevron-right"></i>
+          </button> -->
+
+    <!-- Indicators -->
+    <!-- <div class="flex justify-center gap-3 mt-4">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </section> -->
+
+    <section class="relative w-screen overflow-hidden">
+      <div class="relative">
+        <!-- Carousel -->
+        <div id="carousel" class="relative h-[70vh] w-screen overflow-hidden">
+          <img
+            src="/images/img1.jpg"
+            class="carousel-slide active w-full h-full object-cover"
+          />
+          <img
+            src="/images/img2.jpg"
+            class="carousel-slide w-full h-full object-cover"
+          />
+          <img
+            src="/images/img3.jpg"
+            class="carousel-slide w-full h-full object-cover"
+          />
+
+          <!-- Dark overlay for defence look -->
+          <div
+            class="absolute inset-0 bg-gradient-to-b from-black/40 to-black/70"
+          ></div>
+        </div>
+
+        <!-- Navigation -->
+        <!-- <button
+          onclick="prevSlide()"
+          class="absolute left-6 top-1/2 -translate-y-1/2 glass-card w-12 h-12 flex items-center justify-center text-white z-10"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <button
+          onclick="nextSlide()"
+          class="absolute right-6 top-1/2 -translate-y-1/2 glass-card w-12 h-12 flex items-center justify-center text-white z-10"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button> -->
+
+        <!-- Indicators -->
+        <div
+          class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3 z-10"
+        >
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero Section -->
+    <section
+      id="home"
+      class="relative h-[85vh] flex items-center justify-center px-6 py-6 md:py-0 overflow-hidden"
+    >
+      <div class="absolute inset-0">
+        <div
+          class="particle"
+          style="left: 10%; top: 20%; animation-delay: 0s"
+        ></div>
+        <div
+          class="particle"
+          style="left: 80%; top: 40%; animation-delay: 2s"
+        ></div>
+        <div
+          class="particle"
+          style="left: 50%; top: 60%; animation-delay: 4s"
+        ></div>
+        <div
+          class="particle"
+          style="left: 30%; top: 80%; animation-delay: 1s"
+        ></div>
+      </div>
+
+      <div class="container mx-auto text-center z-10">
+        <div
+          class="glass-card rounded-2xl p-12 max-w-4xl mx-auto hero-gradient"
+        >
+          <!-- <div class="mb-8">
+            <i
+              class="fas fa-rocket text-6xl text-blue-400 mb-4 glow-effect"
+            ></i>
+          </div> -->
+          <h1
+            class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight"
+          >
+            Defence Innovation &<br />
+            <span
+              class="bg-gradient-to-r from-blue-400 to-green-400 bg-clip-text text-transparent"
+            >
+              Research Excellence
+            </span>
+          </h1>
+          <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+            Strategic Research | Data-Driven Defense Intelligence | National
+            Security
+          </p>
+          <p class="text-lg text-gray-400 mb-10 max-w-2xl mx-auto">
+            Empowering India's defense capabilities through cutting-edge
+            research, advanced technology, and strategic innovation.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              onclick="openModal('loginModal')"
+              class="btn-primary px-8 py-4 rounded-lg text-white font-semibold text-lg"
+            >
+              <i class="fas fa-sign-in-alt mr-2"></i>Login to Portal
+            </button>
+            <button
+              onclick="openModal('signupModal')"
+              class="glass-card px-8 py-4 rounded-lg text-white font-semibold text-lg border-2 border-blue-500 hover:bg-blue-500/20 transition"
+            >
+              <i class="fas fa-user-plus mr-2"></i>Register Access
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <!-- <section id="about" class="py-20 px-6">
+      <div class="container mx-auto">
+        <h1 class="text-4xl font-bold text-white text-center mb-12">
+          About DRDO
+        </h1>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="glass-card rounded-xl p-6 hover:glow-effect transition">
+            <div
+              class="w-16 h-16 bg-blue-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-microscope text-blue-400 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">
+              Research Excellence
+            </h3>
+            <p class="text-gray-400">
+              Advanced research in defense technology, aerospace, and strategic
+              systems.
+            </p>
+          </div>
+          <div class="glass-card rounded-xl p-6 hover:glow-effect transition">
+            <div
+              class="w-16 h-16 bg-green-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-satellite text-green-400 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">
+              Strategic Innovation
+            </h3>
+            <p class="text-gray-400">
+              Cutting-edge solutions for national security and defense
+              capabilities.
+            </p>
+          </div>
+          <div class="glass-card rounded-xl p-6 hover:glow-effect transition">
+            <div
+              class="w-16 h-16 bg-purple-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-network-wired text-purple-400 text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">
+              Technology Leadership
+            </h3>
+            <p class="text-gray-400">
+              Leading India's defense technology advancement and innovation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section> -->
+
+    <section class="py-16 relative">
+      <h1 class="text-4xl font-bold text-white text-center mb-12">
+        About DRDO
+      </h1>
+      <div class="relative max-w-7xl mx-auto px-6">
+        <!-- LEFT ARROW -->
+        <button
+          onclick="slideLeft()"
+          class="absolute left-0 top-1/2 -translate-y-1/2 z-10 glass-card w-12 h-12 flex items-center justify-center text-white"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <!-- RIGHT ARROW -->
+        <button
+          onclick="slideRight()"
+          class="absolute right-0 top-1/2 -translate-y-1/2 z-10 glass-card w-12 h-12 flex items-center justify-center text-white"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <!-- CARD SLIDER -->
+        <div id="aboutSlider" class="flex gap-8 overflow-hidden scroll-smooth">
+          <!-- CARD 1 -->
+          <div
+            class="min-w-[320px] glass-card rounded-xl p-6 transition-colors duration-300 hover:bg-blue-500/10 hover:border-blue-400"
+          >
+            <div
+              class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-microscope text-blue-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">
+              Research Excellence
+            </h3>
+            <p class="text-gray-400">
+              Advanced research in defense technology and aerospace systems.
+            </p>
+          </div>
+
+          <!-- CARD 2 -->
+          <div
+            class="min-w-[320px] glass-card rounded-xl p-6 transition-colors duration-300 hover:bg-blue-500/10 hover:border-blue-400"
+          >
+            <div
+              class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-satellite text-green-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">
+              Strategic Innovation
+            </h3>
+            <p class="text-gray-400">
+              Cutting-edge solutions for national security.
+            </p>
+          </div>
+
+          <!-- CARD 3 -->
+          <div
+            class="min-w-[320px] glass-card rounded-xl p-6 transition-colors duration-300 hover:bg-blue-500/10 hover:border-blue-400"
+          >
+            <div
+              class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-network-wired text-purple-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">
+              Technology Leadership
+            </h3>
+            <p class="text-gray-400">Driving India's defense innovation.</p>
+          </div>
+
+          <!-- CARD 4 -->
+          <div
+            class="min-w-[320px] glass-card rounded-xl p-6 transition-colors duration-300 hover:bg-blue-500/10 hover:border-blue-400"
+          >
+            <div
+              class="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-shield-alt text-red-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">
+              Cyber Security
+            </h3>
+            <p class="text-gray-400">Secure digital defense infrastructure.</p>
+          </div>
+
+          <!-- CARD 5 -->
+          <div
+            class="min-w-[320px] glass-card rounded-xl p-6 transition-colors duration-300 hover:bg-blue-500/10 hover:border-blue-400"
+          >
+            <div
+              class="w-12 h-12 bg-yellow-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-rocket text-yellow-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">
+              Missile Systems
+            </h3>
+            <p class="text-gray-400">Indigenous missile and launch systems.</p>
+          </div>
+
+          <!-- CARD 6 -->
+          <div
+            class="min-w-[320px] glass-card rounded-xl p-6 transition-colors duration-300 hover:bg-blue-500/10 hover:border-blue-400"
+          >
+            <div
+              class="w-12 h-12 bg-cyan-500/20 rounded-lg flex items-center justify-center mb-4"
+            >
+              <i class="fas fa-plane text-cyan-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">Aerospace R&D</h3>
+            <p class="text-gray-400">Advanced aerial and space research.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-card border-t border-blue-500/30 mt-20">
+      <div class="container mx-auto px-6 py-8">
+        <div class="text-center">
+          <p class="text-gray-400 mb-2">
+            <i class="fas fa-shield-alt text-blue-400 mr-2"></i>
+            <strong class="text-white"
+              >This Portal Is Restricted to Authorized DRDO Officials</strong
+            >
+          </p>
+          <p class="text-sm text-gray-500">
+            Defence Research and Development Organisation | Government of India
+          </p>
+          <!-- <p class="text-xs text-gray-600 mt-4">
+            © 2024 DRDO. All rights reserved. Classified Information.
+          </p> -->
+        </div>
+      </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+      <div
+        class="modal-content glass-card rounded-2xl p-8 w-full max-w-md mx-4"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-white">Login to Portal</h2>
+          <button
+            onclick="closeModal('loginModal')"
+            class="text-gray-400 hover:text-white"
+          >
+            <i class="fas fa-times text-2xl"></i>
+          </button>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Email / Employee ID</label>
+            <input
+              type="email"
+              id="loginEmail"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+              placeholder="Enter your email or employee ID"
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+              placeholder="Enter your password"
+            />
+          </div>
+          <!-- <div class="mb-6">
+            <label class="block text-gray-300 mb-2">Role</label>
+            <select
+              required
+              id="loginRole"
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+            >
+              <option value="">Select Role</option>
+              <option value="director">Director</option>
+              <option value="scientist">Scientist</option>
+              <option value="analyst">Analyst</option>
+            </select>
+          </div> -->
+          <button
+            type="submit"
+            class="btn-primary w-full py-3 rounded-lg text-white font-semibold"
+          >
+            <i class="fas fa-sign-in-alt mr-2"></i>Login
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signupModal" class="modal">
+      <div
+        class="modal-content glass-card rounded-2xl p-8 w-full max-w-md mx-4"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-white">Register Access</h2>
+          <button
+            onclick="closeModal('signupModal')"
+            class="text-gray-400 hover:text-white"
+          >
+            <i class="fas fa-times text-2xl"></i>
+          </button>
+        </div>
+        <form id="signupForm" onsubmit="handleSignup(event)">
+          <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Full Name</label>
+            <input
+              type="text"
+              id="fullName"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+              placeholder="Enter your full name"
+              oninput="validateName(this)"
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Email / Employee ID</label>
+            <input
+              type="email"
+              id="signupEmail"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+              placeholder="Enter your email or employee ID"
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-gray-300 mb-2">Password</label>
+            <input
+              type="password"
+              id="signupPassword"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+              placeholder="Create a password"
+            />
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-gray-300 mb-2">Lab</label>
+            <select
+              id="signupLab"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+            >
+              <option value="">Select Lab</option>
+              <option value="DESIDOC">DESIDOC</option>
+              <option value="SAG">SAG</option>
+              <option value="SSPL">SSPL</option>
+              <option value="ISSA">ISSA</option>
+            </select>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-gray-300 mb-2">Role</label>
+            <select
+              id="signupRole"
+              required
+              class="w-full px-4 py-3 bg-gray-800/50 border border-blue-500/30 rounded-lg text-white focus:outline-none focus:border-blue-500"
+            >
+              <option value="">Select Role</option>
+              <option value="director">Director</option>
+              <option value="scientist">Scientist</option>
+              <option value="analyst">Analyst</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            class="btn-primary w-full py-3 rounded-lg text-white font-semibold"
+          >
+            <i class="fas fa-user-plus mr-2"></i>Register
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function openModal(modalId) {
+        document.getElementById(modalId).classList.add("active");
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove("active");
+      }
+
+      // function handleLogin(event) {
+      //   event.preventDefault();
+      //   // Simulate login - redirect to dashboard
+      //   setTimeout(() => {
+      //     window.location.href = "dashboard.html";
+      //   }, 500);
+      // }
+
+      // function handleSignup(event) {
+      //   event.preventDefault();
+
+      //   const email = document.getElementById("signupEmail").value;
+      //   const password = document.getElementById("signupPassword").value;
+      //   const lab = document.getElementById("signupLab").value;
+      //   const role = document.getElementById("signupRole").value;
+
+      //   if (!email || !password || !lab || !role) {
+      //     alert("Please fill all fields");
+      //     return;
+      //   }
+
+      //   const userData = {
+      //     email: email,
+      //     password: password,
+      //     lab: lab,
+      //     role: role,
+      //   };
+
+      //   localStorage.setItem("userData", JSON.stringify(userData));
+
+      //   alert("Registration successful! Please login.");
+
+      //   if (!lab || !role) {
+      //     alert("Please select Laboratory and Role");
+      //     return;
+      //   }
+
+      //   // Save data in localStorage
+      //   localStorage.setItem("userLab", lab);
+      //   localStorage.setItem("userRole", role);
+
+      //   // Redirect to dashboard
+      //   setTimeout(() => {
+      //     window.location.href = "dashboard.html";
+      //   }, 500);
+      // }
+
+      // function handleSignup(event) {
+      //   event.preventDefault();
+
+      //   const email = document.getElementById("signupEmail").value;
+      //   const password = document.getElementById("signupPassword").value;
+      //   const lab = document.getElementById("signupLab").value;
+      //   const role = document.getElementById("signupRole").value;
+
+      //   if (!email || !password || !lab || !role) {
+      //     alert("Please fill all fields");
+      //     return;
+      //   }
+
+      //   const userData = {
+      //     email: email,
+      //     password: password,
+      //     lab: lab,
+      //     role: role,
+      //   };
+
+      //   // Save all user data in one place
+      //   localStorage.setItem("userData", JSON.stringify(userData));
+
+      //   alert("Registration successful! Please login now.");
+
+      //   // Redirect to login page (NOT dashboard)
+      //   //window.location.href = "login.html";
+
+      //   // ✅ Reset signup form fields
+      //   //document.getElementById("signupForm").reset();
+
+      //   // ✅ Close signup modal
+      //   closeModal("signupModal");
+
+      //   // ✅ Open login modal
+      //   openModal("loginModal");
+      // }
+
+      function handleSignup(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("signupEmail").value;
+        const password = document.getElementById("signupPassword").value;
+        const lab = document.getElementById("signupLab").value;
+        const role = document.getElementById("signupRole").value;
+
+        if (!email || !password || !lab || !role) {
+          alert("Please fill all fields");
+          return;
+        }
+
+        // Get existing users OR create empty array
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+
+        // Check if email already exists
+        const userExists = users.some((user) => user.email === email);
+        if (userExists) {
+          alert("User already registered with this email!");
+          return;
+        }
+
+        const newUser = {
+          email: email,
+          password: password,
+          lab: lab,
+          role: role,
+        };
+
+        users.push(newUser);
+
+        // Save updated users array
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert("Registration successful! Please login now.");
+
+        // ✅ Close signup modal
+        closeModal("signupModal");
+
+        //   // ✅ Open login modal
+        openModal("loginModal");
+
+        document.getElementById("signupForm").reset();
+      }
+
+      // function handleLogin(event) {
+      //   event.preventDefault();
+
+      //   const loginEmail = document.getElementById("loginEmail").value;
+      //   const loginPassword = document.getElementById("loginPassword").value;
+      //   const loginRole = document.getElementById("loginRole").value;
+
+      //   const storedData = JSON.parse(localStorage.getItem("userData"));
+
+      //   if (!storedData) {
+      //     alert("No user found. Please register first.");
+      //     return;
+      //   }
+
+      //   if (
+      //     loginEmail === storedData.email &&
+      //     loginPassword === storedData.password &&
+      //     loginRole === storedData.role
+      //   ) {
+      //     alert("Login successful!");
+      //     // ✅ Reset login form
+      //     //document.getElementById("loginForm").reset();
+      //     window.location.href = "dashboard.html";
+      //   } else {
+      //     alert("Invalid email or password. Access denied.");
+      //   }
+      //}
+
+      function handleLogin(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        let users = JSON.parse(localStorage.getItem("users")) || [];
+
+        if (users.length === 0) {
+          alert("No users found. Please register first.");
+          return;
+        }
+
+        // Find matching user
+        const validUser = users.find(
+          (user) => user.email === email && user.password === password
+        );
+
+        if (validUser) {
+          alert("Login successful!");
+
+          // Save current logged-in user
+          localStorage.setItem("currentUser", JSON.stringify(validUser));
+
+          document.getElementById("loginForm").reset();
+
+          window.location.href = "dashboard.html";
+        } else {
+          alert("Invalid email or password!");
+        }
+      }
+
+      function toggleMobileMenu() {
+        // Mobile menu toggle functionality
+        alert("Mobile menu - Navigation items");
+      }
+
+      // Close modal on outside click
+      window.onclick = function (event) {
+        const modals = document.querySelectorAll(".modal");
+        modals.forEach((modal) => {
+          if (event.target === modal) {
+            modal.classList.remove("active");
+          }
+        });
+      };
+
+      const slides = document.querySelectorAll(".carousel-slide");
+      const dots = document.querySelectorAll(".dot");
+      let currentIndex = 0;
+
+      function showSlide(index) {
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === index);
+          dots[i].classList.toggle("active", i === index);
+        });
+      }
+
+      function nextSlide() {
+        currentIndex = (currentIndex + 1) % slides.length;
+        showSlide(currentIndex);
+      }
+
+      function prevSlide() {
+        currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+        showSlide(currentIndex);
+      }
+
+      // Auto-slide every 4 seconds
+      setInterval(nextSlide, 4000);
+
+      const slider = document.getElementById("aboutSlider");
+
+      function slideLeft() {
+        slider.scrollBy({ left: -350, behavior: "smooth" });
+      }
+
+      function slideRight() {
+        slider.scrollBy({ left: 350, behavior: "smooth" });
+      }
+
+      function openModal(modalId) {
+        document.getElementById(modalId).classList.add("active");
+
+        // Clear inputs inside the modal
+        const form = document.querySelector(`#${modalId} form`);
+        if (form) form.reset();
+      }
+
+      function validateName() {
+        const name = document.getElementById("fullName").value;
+        const namePattern = /^[A-Za-z\s]+$/;
+
+        if (!namePattern.test(name)) {
+          alert("Full name must contain only letters and spaces.");
+          return false;
+        }
+
+        return true;
+      }
+    </script>
+  </body>
+</html>
